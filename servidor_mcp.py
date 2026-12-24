@@ -1,9 +1,13 @@
 # servidor_mcp.py
+import logging
 import httpx
 from mcp.server.fastmcp import FastMCP
 
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
 API = "http://localhost:8000"
-mcp = FastMCP("tarefas-mcp")
+mcp = FastMCP("tarefas-mcp", log_level="ERROR")
 
 
 @mcp.tool()

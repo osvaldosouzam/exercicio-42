@@ -1,6 +1,7 @@
 # cliente_teste.py
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -25,21 +26,22 @@ def _parse_tool_result(result):
 async def main() -> dict:
     server_path = str(Path(__file__).resolve().parent / "servidor_mcp.py")
     params = StdioServerParameters(command=sys.executable, args=[server_path])
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
+    with open(os.devnull, "w", encoding="utf-8") as devnull:
+        async with stdio_client(params, errlog=devnull) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
 
-            tools = await session.list_tools()
-            nomes = [t.name for t in tools.tools]
+                tools = await session.list_tools()
+                nomes = [t.name for t in tools.tools]
 
-            criar = await session.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"})
-            listar = await session.call_tool("listar_tarefas", {})
+                criar = await session.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"})
+                listar = await session.call_tool("listar_tarefas", {})
 
-            return {
-                "tools": nomes,
-                "criar_resultado": _parse_tool_result(criar),
-                "listar_resultado": _parse_tool_result(listar),
-            }
+                return {
+                    "tools": nomes,
+                    "criar_resultado": _parse_tool_result(criar),
+                    "listar_resultado": _parse_tool_result(listar),
+                }
 
 
 if __name__ == "__main__":
